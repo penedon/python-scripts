@@ -98,6 +98,7 @@ def test_process_single_image(tmp_image: Path, tmp_path: Path) -> None:
 
 def test_resize_and_compress_images(tmp_image: Path, tmp_path: Path) -> None:
     folder: Path = tmp_path
+    target_width = 128
     img_path = folder / "test.jpg"
     with Image.open(tmp_image) as img:
         img.save(img_path, "JPEG")
@@ -107,12 +108,12 @@ def test_resize_and_compress_images(tmp_image: Path, tmp_path: Path) -> None:
 
     resize_and_compress_images(
         folder_path=folder,
-        target_width=128,
+        target_width=target_width,
         compress_for_web=True,
         jpeg_quality=75,
     )
 
-    output_folder: Path = folder / "512"
+    output_folder: Path = folder / str(target_width)
     assert output_folder.is_dir()
 
     output_files: List[Path] = list(output_folder.iterdir())
@@ -120,4 +121,4 @@ def test_resize_and_compress_images(tmp_image: Path, tmp_path: Path) -> None:
     out_path: Path = output_files[0]
 
     with Image.open(out_path) as img:
-        assert img.size == (128, 64)
+        assert img.size == (target_width, 64)
